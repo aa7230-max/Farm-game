@@ -1,0 +1,445 @@
+/* 파스텔 톤 HUD. 게임 화면 위에 얹히는 DOM UI만 담습니다. */
+:root {
+  --ink: #5d4037;
+  --cream: #fffdf5;
+  --mint: #81c784;
+  --sun: #ffd54f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #fff3e0;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  color: var(--ink);
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+}
+
+#app canvas {
+  display: block;
+}
+
+/* ── 상단: 레벨/경험치/골드 + 낮밤 토글 ───────────────────── */
+.hud-top {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 10px);
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.panel {
+  pointer-events: auto;
+  min-width: 178px;
+  padding: 10px 14px 11px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 252, 245, 0.93);
+  box-shadow: 0 6px 18px rgba(93, 64, 55, 0.16);
+  backdrop-filter: blur(6px);
+}
+
+.panel.level {
+  animation: panel-pop 0.65s ease;
+}
+
+@keyframes panel-pop {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 6px 18px rgba(93, 64, 55, 0.16);
+  }
+  35% {
+    transform: scale(1.07);
+    box-shadow: 0 0 22px rgba(255, 213, 79, 0.95);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 6px 18px rgba(93, 64, 55, 0.16);
+  }
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.lv {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffe082, #ffb74d);
+  color: #5d4037;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.exp {
+  height: 8px;
+  margin: 7px 0 8px;
+  border-radius: 999px;
+  background: #efe3d2;
+  overflow: hidden;
+}
+
+.exp-fill {
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #a5d6a7, #66bb6a);
+  transition: width 0.35s ease;
+}
+
+.stats {
+  display: flex;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6d4c41;
+}
+
+.stats b {
+  font-weight: 800;
+}
+
+.chip {
+  pointer-events: auto;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  background: rgba(255, 252, 245, 0.93);
+  box-shadow: 0 6px 16px rgba(93, 64, 55, 0.16);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chip:active {
+  transform: scale(0.95);
+}
+
+/* ── 하단: 상호작용 버튼 + 이모지/물주기 퀵 버튼 ───────────── */
+.hud-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.hud-bottom > * {
+  pointer-events: auto;
+}
+
+.prompt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 78vw;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  background: rgba(255, 252, 245, 0.96);
+  box-shadow: 0 8px 22px rgba(93, 64, 55, 0.22);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  animation: prompt-in 0.22s ease;
+  white-space: nowrap;
+}
+
+.prompt[hidden] {
+  display: none;
+}
+
+.prompt .key {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 7px;
+  background: #f1e4d5;
+  font-size: 11px;
+  font-weight: 800;
+  color: #8d6e63;
+}
+
+@keyframes prompt-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.quick {
+  display: flex;
+  gap: 9px;
+}
+
+.quick button {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: rgba(255, 252, 245, 0.94);
+  box-shadow: 0 6px 16px rgba(93, 64, 55, 0.18);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.quick button:active {
+  transform: scale(0.9);
+}
+
+.quick button.water {
+  background: linear-gradient(150deg, #e3f2fd, #b3e5fc);
+}
+
+/* ── 캐릭터 머리 위 말풍선 ─────────────────────────────── */
+.bubble {
+  position: fixed;
+  left: 0;
+  top: 0;
+  padding: 6px 11px;
+  border-radius: 16px;
+  background: rgba(255, 253, 245, 0.97);
+  box-shadow: 0 6px 16px rgba(93, 64, 55, 0.2);
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 800;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -100%);
+  transition: opacity 0.18s ease;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.bubble.show {
+  opacity: 1;
+}
+
+.bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 2px;
+}
+
+/* ── 토스트 알림 ────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 104px);
+  left: 50%;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: rgba(93, 64, 55, 0.9);
+  color: #fff8ec;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+  transform: translate(-50%, -8px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ── 가상 조이스틱 ──────────────────────────────────────── */
+.stick-base {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  border: 2px solid rgba(93, 64, 55, 0.22);
+  background: rgba(255, 253, 245, 0.32);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.stick-base.on {
+  opacity: 1;
+}
+
+.stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 3px 10px rgba(93, 64, 55, 0.25);
+  transform: translate(-50%, -50%);
+}
+
+/* ── 우체통 쪽지 패널 ───────────────────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(62, 39, 35, 0.34);
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(420px, 100%);
+  max-height: 82vh;
+  padding: 18px;
+  border-radius: 22px;
+  background: #fffdf7;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24);
+}
+
+.sheet h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.sheet .hint {
+  margin: 0;
+  font-size: 12px;
+  color: #8d6e63;
+}
+
+.note-form {
+  display: flex;
+  gap: 8px;
+}
+
+.note-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #e8d7c3;
+  border-radius: 12px;
+  background: #fffaf2;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.note-form input:focus {
+  outline: 2px solid #a5d6a7;
+}
+
+.note-form button,
+.sheet .close {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #a5d6a7;
+  color: #2e4d2f;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sheet .close {
+  background: #f1e4d5;
+  color: #6d4c41;
+}
+
+.notes {
+  flex: 1;
+  min-height: 60px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.notes li {
+  margin-bottom: 7px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: #fff3e0;
+  font-size: 14px;
+  word-break: keep-all;
+}
+
+.notes li .meta {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #a1887f;
+}
+
+.notes li.empty {
+  background: none;
+  color: #bcaaa4;
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 380px) {
+  .quick button {
+    width: 46px;
+    height: 46px;
+    font-size: 21px;
+  }
+
+  .panel {
+    min-width: 158px;
+  }
+}
