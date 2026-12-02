@@ -36,7 +36,7 @@ sun.position.set(12, 20, 14);
 scene.add(ambient, sun);
 
 const village = buildVillage(scene);
-const fireflies = new Fireflies(scene, 40);
+const fireflies = new Fireflies(scene, 60);
 const dayNight = new DayNight({
   scene,
   ambient,

@@ -17,7 +17,7 @@ export class Fireflies {
   private readonly quat = new THREE.Quaternion();
   private readonly scale = new THREE.Vector3();
 
-  constructor(scene: THREE.Scene, count = 40) {
+  constructor(scene: THREE.Scene, count = 60) {
     this.count = count;
     this.baseX = new Float32Array(count);
     this.baseZ = new Float32Array(count);
@@ -44,7 +44,7 @@ export class Fireflies {
       opacity: 0,
       depthWrite: false,
     });
-    this.mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.055, 0), material, count);
+    this.mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0), material, count);
     this.mesh.visible = false;
     this.mesh.frustumCulled = false;
     scene.add(this.mesh);
